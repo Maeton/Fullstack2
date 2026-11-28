@@ -1,58 +1,51 @@
 # ERS - Huerto Hogar
 
 **Asignatura:** DSY1104 - Desarrollo Fullstack II.  
-**Versión:** 2.0 - Evaluación Parcial 2.    
+**Versión:** 3.0 - Evaluación Final Transversal.  
 **Integrantes:** Mateo Nogueira, Fernanda Viveros y Andeison Belandria.
 
 ## 1. Objetivo y propuesta
 
-Actualizar Huerto Hogar, tienda de alimentos frescos de Paine, mediante una aplicación React con componentes reutilizables, navegación, diseño Bootstrap y pruebas con Vitest y React Testing Library en un entorno jsdom. Sus usuarios pueden consultar frutas, gestionar un carrito por kilos y registrar datos de contacto.
+Desarrollar la tienda online **Huerto Hogar** (productos frescos de Paine) integrando un frontend en **React + Vite + Bootstrap 5** con un backend REST en **Spring Boot + H2 + JWT**, permitiendo navegar el catálogo, gestionar carrito y pedidos reales, autenticar usuarios con control de roles y administrar productos, usuarios y estados de órdenes.
 
 ## 2. Alcance
 
-Incluye Inicio, Catálogo, Nosotros, Carrito y Registro, con precios en CLP y almacenamiento local. El catálogo actual contiene seis frutas; no incluye buscador. El registro no crea cuentas autenticadas y finalizar compra es una simulación. No existen pagos, backend ni gestión real de pedidos o inventario.
+- **Frontend (`Fullstack2/huerto-hogar-react`):** Inicio, Catálogo, Nosotros, Carrito, Checkout, Compra Exitosa/Fallida, Mis Pedidos, Registro, Login, Panel Vendedor, Panel Admin y Sin Acceso.
+- **Backend (`Fullstack2-Backend`):** API REST con 20 endpoints (`/api/auth`, `/api/productos`, `/api/pedidos`, `/api/usuarios`), documentación OpenAPI/Swagger, base de datos H2 con carga inicial en `data.sql` y seguridad JWT con refresh token.
 
 ## 3. Requisitos funcionales
 
 | ID | Requisito y criterio de aceptación |
 | --- | --- |
-| RF-01 | Navegar entre las cinco páginas y mostrar un aviso ante rutas desconocidas. |
-| RF-02 | Mostrar bienvenida, video, tres productos destacados y acceso al catálogo. |
-| RF-03 | Presentar productos con nombre, imagen, descripción y precio por kilo. |
-| RF-04 | Agregar un kilo por clic e incrementar productos existentes sin duplicarlos. Al agregar, respetar el stock y el máximo de cinco kilos; deshabilitar el botón sin stock. |
-| RF-05 | Mostrar cantidades, subtotales y total. Permitir cantidades de uno a cinco y eliminar seleccionando cero. |
-| RF-06 | Guardar el carrito en `huerto_cart` y recuperarlo al abrir su página. |
-| RF-07 | Al finalizar la simulación, vaciar el carrito y confirmar; impedir finalizar si está vacío. |
-| RF-08 | Validar el registro (incluida la elección de rol Cliente, Vendedor o Administrador), mostrar errores y enfocar el primer campo inválido. |
-| RF-09 | Guardar rol, nombre, correo, teléfono y dirección en `huerto_user`, confirmar y limpiar los campos. No guardar la contraseña. Si falla el guardado, avisar y conservar los datos. |
-| RF-10 | Mostrar información del emprendimiento, contacto y mapa de referencia de Paine. |
+| RF-01 | Navegar entre todas las vistas mediante React Router y mostrar aviso ante rutas desconocidas o acceso denegado (`/sin-acceso`). |
+| RF-02 | Mostrar bienvenida, video promocional, productos destacados desde la API y acceso al catálogo. |
+| RF-03 | Listar productos activos desde `GET /api/productos` con nombre, imagen, descripción, stock y precio por kilo en CLP. |
+| RF-04 | Gestionar carrito persistente en `localStorage` (`huerto_cart`), respetando stock disponible y límite de 5 kilos por producto. |
+| RF-05 | Realizar checkout (`POST /api/pedidos`) con validación de datos de entrega, cálculo de totales en servidor y descuento transaccional de stock. |
+| RF-06 | Consultar historial de pedidos del cliente autenticado (`GET /api/pedidos/mis-pedidos`) con detalle e ítems. |
+| RF-07 | Registrar clientes (`POST /api/auth/register`, rol `CLIENTE` forzado en backend) e iniciar sesión (`POST /api/auth/login`) validando tipo de cuenta. |
+| RF-08 | Mantener sesión persistente con access token (15 min), renovación automática (`POST /api/auth/refresh`) y cierre de sesión (`POST /api/auth/logout`). |
+| RF-09 | Restringir rutas en frontend (`RutaProtegida`) y endpoints en backend (`@PreAuthorize`) según rol: `CLIENTE`, `VENDEDOR` y `ADMIN`. |
+| RF-10 | Permitir al `ADMIN` gestionar usuarios (`/api/usuarios`), productos (`/api/productos`) y estados de pedidos (`PATCH /api/pedidos/{id}/estado`), y al `VENDEDOR` consultar catálogo y órdenes. |
 
 ## 4. Reglas y validaciones
 
-- Subtotal = precio por kilo × cantidad. Total = suma de subtotales, sin despacho ni descuentos.
-- El stock es estático. Su control se aplica al agregar; el selector del carrito permite de cero a cinco.
-- Todos los campos de registro son obligatorios: rol de cuenta (Cliente, Vendedor o Administrador), nombre de al menos 3 caracteres, correo válido, contraseña de al menos 6 caracteres, teléfono `+56` seguido de 9 dígitos y dirección de al menos 5 caracteres.
-- Se eliminan espacios exteriores de nombre, correo, teléfono y dirección. Un registro nuevo reemplaza el anterior en el mismo navegador.
+- El registro público siempre asigna el rol `CLIENTE`. Los roles `VENDEDOR` y `ADMIN` solo los asigna un `ADMIN`.
+- Los subtotales, totales y descuento de stock se calculan y validan en el backend de forma transaccional (error `422` si falta stock).
+- Validaciones en formularios con mensajes accesibles y foco en errores: nombre (mín. 3 caracteres), correo válido, contraseña (mín. 6 caracteres), teléfono (`+56` + 9 dígitos) y dirección (mín. 5 caracteres).
 
 ## 5. Requisitos no funcionales
 
 | ID | Requisito |
 | --- | --- |
-| RNF-01 | Separar páginas, componentes y datos, utilizando propiedades y estados de React. |
-| RNF-02 | Adaptar el diseño con Bootstrap y comprobar legibilidad y controles en celular, tablet y escritorio. |
-| RNF-03 | Utilizar español, moneda CLP, etiquetas de campos, textos alternativos y mensajes de error accesibles. |
-| RNF-04 | Manejar errores de almacenamiento y evitar que un carrito ilegible impida abrir su página. |
-| RNF-05 | Ejecutar diez pruebas con Vitest y React Testing Library en jsdom, incluyendo interacción con el DOM y mocks de almacenamiento. Generar un informe de cobertura mediante el proveedor V8. |
-| RNF-06 | Generar correctamente la distribución con `npm.cmd run build`. |
+| RNF-01 | Arquitectura modular en React (páginas, componentes, contexto, hooks, cliente HTTP) y en Spring Boot (controller, service, repository, model, dto, security). |
+| RNF-02 | Diseño responsivo con Bootstrap 5 adaptable a celular, tablet y escritorio. |
+| RNF-03 | Interfaz en español, moneda CLP, etiquetas asociadas y mensajes de error accesibles. |
+| RNF-04 | Autenticación stateless con JWT, contraseñas cifradas con BCrypt y CORS configurado para el frontend. |
+| RNF-05 | Pruebas unitarias en frontend con Vitest y React Testing Library (35 pruebas en 7 archivos) y verificación de endpoints en backend (JUnit, smoke test y endpoints test). |
+| RNF-06 | Documentación de APIs expuesta en Swagger UI (`/swagger-ui.html`) y documentos entregables en `docs/`. |
 
-## 6. Verificación y aceptación
+## 6. Verificación y ejecución
 
-La última ejecución completa con Vitest obtuvo **10 pruebas correctas y 0 fallidas en 3 archivos**: 3 de ProductoCard, 3 de Carrito y 4 de Registro. Se conserva la misma cantidad de pruebas tras la migración. Verifican visualización de datos, alta y eliminación de productos, totales, validaciones y guardado del registro, incluido un fallo simulado de almacenamiento.
-
-Queda comprobar manualmente navegación, diseño responsivo, límites de cantidad, finalización de compra y contenido institucional. Las pruebas aprobadas no acreditan por sí solas todos los requisitos.
-
-## 7. Ejecución y referencias
-
-Desde `huerto-hogar-react`: `npm.cmd ci` para instalar, `npm.cmd run dev` para iniciar y `npm.cmd test` para ejecutar las pruebas. `npm.cmd run test:watch` ejecuta las pruebas al guardar cambios y `npm.cmd run test:coverage` genera cobertura en `coverage/`, incluido el informe HTML `coverage/index.html`. Las pruebas se ejecutan con Node.js y jsdom, sin instalar un navegador. Para usar la aplicación se requiere un navegador con JavaScript y almacenamiento local. El mapa requiere conexión a OpenStreetMap.
-
-Documento elaborado a partir del código actual y la pauta DSY1104, Evaluación Parcial 2, páginas 3 a 9. Los resultados de testing se resumen en `coberturaCode.md`. No se dispuso de un ERS anterior para comparar requisitos.
+- **Backend:** `.\mvnw.cmd test` (JUnit), `.\scripts\smoke-test.ps1` (21 verificaciones) y `.\scripts\endpoints-test.ps1` (51 verificaciones).
+- **Frontend:** `npm.cmd run lint`, `npm.cmd test` (35/35 pruebas aprobadas), `npm.cmd run test:coverage` y `npm.cmd run build`.
